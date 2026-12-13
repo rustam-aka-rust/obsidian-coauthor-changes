@@ -1,0 +1,9 @@
+{
+  "id": "coauthor-changes",
+  "name": "Правки соавтора",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Правки соавтора из git прямо в заметке: пословно, только чужие и только с прошлого просмотра. Плагин только читает git.",
+  "author": "Rustam Agamaliev",
+  "isDesktopOnly": true
+}

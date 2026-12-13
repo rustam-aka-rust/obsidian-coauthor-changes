@@ -1,0 +1,34 @@
+{
+  "name": "obsidian-coauthor-changes",
+  "version": "0.1.0",
+  "description": "Obsidian plugin: a co-author's git changes right inside the note, word by word, since you last looked.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "test": "node tests/run.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node tests/run.mjs && node esbuild.config.mjs production"
+  },
+  "keywords": [
+    "obsidian",
+    "git",
+    "diff",
+    "coauthor"
+  ],
+  "author": "Rustam Agamaliev",
+  "license": "MIT",
+  "dependencies": {
+    "diff": "5.2.0"
+  },
+  "devDependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "@types/diff": "5.2.1",
+    "@types/node": "20.19.43",
+    "builtin-modules": "3.3.0",
+    "esbuild": "0.21.5",
+    "obsidian": "1.14.4",
+    "tslib": "2.6.2",
+    "typescript": "5.4.5"
+  }
+}

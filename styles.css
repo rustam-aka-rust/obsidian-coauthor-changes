@@ -1,0 +1,397 @@
+/* Правки соавтора. Только переменные темы: в BrutalGarden — брутально, в
+   стандартной теме — как у любого плагина. Свои цвета — сниппетом:
+   body { --cc-ins-rgb: 46, 92, 255; --cc-del-rgb: 255, 107, 53; } */
+
+body {
+  --cc-ins-rgb: var(--color-blue-rgb);
+  --cc-del-rgb: var(--color-orange-rgb);
+}
+
+/* ---------- подсветка в тексте ---------- */
+
+.cc-ins {
+  background-color: rgba(var(--cc-ins-rgb), 0.16);
+  box-shadow: inset 0 -2px 0 rgba(var(--cc-ins-rgb), 0.9);
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.theme-dark .cc-ins {
+  background-color: rgba(var(--cc-ins-rgb), 0.28);
+}
+
+.cc-del {
+  color: var(--text-muted);
+  background-color: rgba(var(--cc-del-rgb), 0.14);
+  text-decoration: line-through;
+  text-decoration-color: rgb(var(--cc-del-rgb));
+  text-decoration-thickness: 2px;
+  border-radius: 2px;
+  white-space: pre-wrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.theme-dark .cc-del {
+  background-color: rgba(var(--cc-del-rgb), 0.22);
+}
+
+.cc-del-wrap.cc-del-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-4-2);
+  margin: var(--size-4-1) 0 var(--size-4-2);
+  padding-left: var(--size-4-3);
+  border-left: 3px solid rgb(var(--cc-del-rgb));
+}
+
+.cc-del-wrap:not(.cc-del-block) {
+  margin-right: 0.3em;
+}
+
+button.cc-del-chip {
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-smaller);
+  height: auto;
+  min-height: 28px;
+  padding: 2px var(--size-4-2);
+  cursor: pointer;
+}
+
+.cc-current.cc-ins,
+.cc-current .cc-del,
+.cc-current .cc-del-chip {
+  outline: 2px solid var(--text-normal);
+  outline-offset: 2px;
+}
+
+/* Черта на полях у строки с правкой — снаружи строки, текст не сдвигается:
+   ближняя тень цвета фона даёт зазор, дальняя — саму черту. */
+.cm-line.cc-line {
+  box-shadow:
+    -6px 0 0 0 var(--background-primary),
+    -9px 0 0 0 rgb(var(--cc-ins-rgb));
+}
+
+.cm-line.cc-line-del {
+  box-shadow:
+    -6px 0 0 0 var(--background-primary),
+    -9px 0 0 0 rgb(var(--cc-del-rgb));
+}
+
+/* ---------- плашка над заметкой ---------- */
+
+.cm-panels.cm-panels-top {
+  border-bottom: none;
+}
+
+.cc-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2) var(--size-4-4);
+  background-color: var(--background-secondary);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+}
+
+/* На широком окне строки плашки держатся колонки текста, а не краёв окна. */
+.cc-banner > * {
+  width: 100%;
+  max-width: var(--file-line-width, 700px);
+  align-self: center;
+}
+
+.cc-banner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.cc-banner-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+}
+
+.cc-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.cc-banner-meta {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.cc-banner-note {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.cc-banner-seen {
+  background-color: var(--background-primary-alt);
+}
+
+.cc-banner-icon {
+  display: inline-flex;
+  color: var(--text-success);
+}
+
+/* ---------- лента ---------- */
+
+.cc-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding: var(--size-4-3);
+}
+
+.cc-feed-title {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
+}
+
+.cc-feed-section {
+  margin-top: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.cc-feed-empty {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+button.cc-feed-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  padding: var(--size-4-2) var(--size-4-3);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+button.cc-feed-item.is-active {
+  border-color: var(--interactive-accent);
+}
+
+button.cc-feed-item.is-seen {
+  opacity: 0.75;
+}
+
+button.cc-feed-item.is-deleted {
+  cursor: default;
+}
+
+.cc-feed-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.cc-feed-item-title {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-small);
+}
+
+.cc-feed-badge {
+  flex: none;
+  padding: 0 var(--size-4-1);
+  border-radius: var(--radius-s);
+  background-color: rgb(var(--cc-ins-rgb));
+  color: var(--text-on-accent);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-bold);
+}
+
+.is-deleted .cc-feed-badge {
+  background-color: var(--text-muted);
+}
+
+.cc-feed-item-meta {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+button.cc-feed-all {
+  margin-top: var(--size-4-1);
+}
+
+/* ---------- проводник, строка состояния, уведомление ---------- */
+
+.cc-explorer-mark {
+  flex: none;
+  margin-left: auto;
+}
+
+.cc-explorer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgb(var(--cc-ins-rgb));
+  align-self: center;
+}
+
+.cc-explorer-new {
+  padding: 0 4px;
+  border-radius: var(--radius-s);
+  background-color: rgb(var(--cc-ins-rgb));
+  color: var(--text-on-accent);
+  font-size: 10px;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  line-height: 16px;
+}
+
+.cc-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cc-notice-title {
+  font-weight: var(--font-bold);
+}
+
+.cc-notice-meta {
+  font-size: var(--font-ui-smaller);
+  opacity: 0.8;
+  margin-bottom: var(--size-4-1);
+}
+
+.cc-notice-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  font-size: var(--font-ui-small);
+}
+
+.cc-notice-count {
+  font-family: var(--font-monospace);
+}
+
+.cc-notice button {
+  align-self: flex-start;
+  margin-top: var(--size-4-2);
+}
+
+/* ---------- сводка ---------- */
+
+.cc-summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+}
+
+.cc-summary th,
+.cc-summary td {
+  padding: var(--size-4-1) var(--size-4-2);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cc-summary tbody tr {
+  cursor: pointer;
+}
+
+.cc-summary tbody tr:hover,
+.cc-summary tbody tr:focus {
+  background-color: var(--background-modifier-hover);
+}
+
+.cc-summary-was {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: rgb(var(--cc-del-rgb));
+}
+
+/* ---------- группы ленты (дампы) ---------- */
+
+.cc-feed-item-folder {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.cc-feed-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.cc-feed-group-head {
+  display: flex;
+  align-items: stretch;
+  gap: var(--size-4-1);
+}
+
+button.cc-feed-group-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  height: auto;
+  padding: var(--size-4-2) var(--size-4-2);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.cc-feed-group-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.cc-feed-group-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-feed-group-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+
+.cc-feed-group-count {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+button.cc-feed-group-seen {
+  flex: none;
+  height: auto;
+  padding: 0 var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
+
+.cc-feed-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding-left: var(--size-4-4);
+  border-left: var(--border-width) solid var(--background-modifier-border);
+  margin-left: var(--size-4-2);
+}
