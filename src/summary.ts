@@ -6,7 +6,7 @@
 import { App, Modal } from "obsidian";
 import { EditorView } from "@codemirror/view";
 import { changesField, navigate, setCurrent } from "./editor";
-import { KIND, S } from "./strings";
+import { S } from "./strings";
 
 function clip(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
@@ -25,13 +25,13 @@ export class SummaryModal extends Modal {
     if (!p) return;
     const table = this.contentEl.createEl("table", { cls: "cc-summary" });
     const head = table.createEl("thead").createEl("tr");
-    head.createEl("th", { text: "№" });
+    head.createEl("th", { text: "#" });
     head.createEl("th", { text: S.summaryWas });
     head.createEl("th", { text: S.summaryNow });
     const body = table.createEl("tbody");
     p.groups.forEach((g, i) => {
       const tr = body.createEl("tr", { attr: { tabindex: "0" } });
-      tr.createEl("td", { text: `${i + 1}`, attr: { title: KIND[g.kind] } });
+      tr.createEl("td", { text: `${i + 1}`, attr: { title: S.kind[g.kind] } });
       tr.createEl("td", { cls: "cc-summary-was", text: clip(g.deleted) || "—" });
       tr.createEl("td", { cls: "cc-summary-now", text: clip(g.inserted) || "—" });
       const go = () => {

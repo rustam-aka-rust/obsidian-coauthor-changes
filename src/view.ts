@@ -5,7 +5,7 @@
 
 import { ItemView, setIcon, WorkspaceLeaf } from "obsidian";
 import type CoauthorChanges from "./main";
-import { changes, notes, plural, S, when } from "./strings";
+import { changes, notes, S, when } from "./strings";
 
 /** С какого числа заметок в одной папке лента собирает их в группу (дамп). */
 const GROUP_MIN = 3;
@@ -120,9 +120,9 @@ export class ChangesView extends ItemView {
     // Сами по себе открыты группы с правками: правка в дампе не должна прятаться.
     const open = this.expandedGroups.get(folder) ?? edited > 0;
     const summary = [
-      edited ? `${edited} с правками` : "",
-      fresh ? `${fresh} ${plural(fresh, "новая", "новых", "новых")}` : "",
-      gone ? `${gone} ${plural(gone, "удалена", "удалены", "удалено")}` : "",
+      edited ? S.groupEdited(edited) : "",
+      fresh ? S.groupNew(fresh) : "",
+      gone ? S.groupDeleted(gone) : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -145,7 +145,7 @@ export class ChangesView extends ItemView {
       .createEl("button", {
         cls: "cc-feed-group-seen",
         text: S.markSeen,
-        attr: { "aria-label": `Отметить просмотренной всю папку «${items[0].folderLabel}»` },
+        attr: { "aria-label": S.groupSeen(items[0].folderLabel) },
       })
       .addEventListener("click", () => void this.plugin.markSeenMany(items.map((i) => i.path)));
 
@@ -157,10 +157,10 @@ export class ChangesView extends ItemView {
 
 export function feedMeta(who: string, times: number[], isOpen: boolean): string {
   const shown = [...new Set(times.map((t) => when(t)))].slice(-2);
-  return [who, shown.join(" и "), isOpen ? S.open : ""].filter(Boolean).join(" · ");
+  return [who, shown.join(S.and), isOpen ? S.open : ""].filter(Boolean).join(" · ");
 }
 
 export function seenMeta(count: number, at: number): string {
   // У новой заметки правок ноль — «0 правок» читалось бы странно.
-  return count ? `${changes(count)} · просмотрено ${when(at)}` : `просмотрено ${when(at)}`;
+  return count ? `${changes(count)} · ${S.seenAt(when(at))}` : S.seenAt(when(at));
 }

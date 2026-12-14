@@ -6,6 +6,7 @@
 
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type CoauthorChanges from "./main";
+import { LangPref, S } from "./strings";
 
 export type DeletedMode = "collapse" | "strike" | "hide";
 
@@ -18,6 +19,7 @@ export interface Settings {
   /** Больше стольких правок — плашка предлагает сводку. */
   summaryThreshold: number;
   notify: boolean;
+  language: LangPref;
   /** Путь к git; пусто — искать самим. */
   gitPath: string;
 }
@@ -28,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deletedMode: "collapse",
   summaryThreshold: 30,
   notify: true,
+  language: "auto",
   gitPath: "",
 };
 
@@ -39,21 +42,16 @@ export class SettingsTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    const T = S.set;
 
     const ids = this.plugin.identities();
+    new Setting(containerEl).setName(T.who).setDesc(T.whoDesc(ids.length ? ids.map((i) => `${i.name} <${i.email}>`).join(", ") : T.notRead));
     new Setting(containerEl)
-      .setName("Кто я")
-      .setDesc(
-        `Свои коммиты не подсвечиваются. Имя и адрес берутся из git на этом компьютере: ${
-          ids.length ? ids.map((i) => `${i.name} <${i.email}>`).join(", ") : "пока не прочитаны"
-        }.`,
-      );
-    new Setting(containerEl)
-      .setName("Это тоже я")
-      .setDesc("Если коммитишь с другого компьютера под другим именем или адресом — по одному в строке.")
+      .setName(T.aliases)
+      .setDesc(T.aliasesDesc)
       .addTextArea((t) =>
         t
-          .setPlaceholder("Rustam\nrustam@work.example")
+          .setPlaceholder("Name\nname@work.example")
           .setValue(this.plugin.settings.aliases)
           .onChange(async (v) => {
             this.plugin.settings.aliases = v;
@@ -61,14 +59,12 @@ export class SettingsTab extends PluginSettingTab {
           }),
       );
 
-    new Setting(containerEl).setName("Где смотреть").setHeading();
+    new Setting(containerEl).setName(T.where).setHeading();
     const repos = this.plugin.repoList();
-    if (!repos.length) {
-      containerEl.createEl("p", { cls: "setting-item-description", text: "Папок с git в хранилище не нашлось." });
-    }
+    if (!repos.length) containerEl.createEl("p", { cls: "setting-item-description", text: T.noRepos });
     for (const repo of repos) {
       new Setting(containerEl)
-        .setName(repo.rel || "Корень хранилища")
+        .setName(repo.rel || S.rootRepo)
         .setDesc(repo.desc)
         .addToggle((t) =>
           t.setValue(!this.plugin.settings.disabledRepos.includes(repo.rel)).onChange(async (on) => {
@@ -80,13 +76,26 @@ export class SettingsTab extends PluginSettingTab {
         );
     }
 
-    new Setting(containerEl).setName("Как показывать").setHeading();
+    new Setting(containerEl).setName(T.show).setHeading();
     new Setting(containerEl)
-      .setName("Удалённый текст")
-      .setDesc("Удалённые абзацы можно свернуть в плашку, показывать зачёркнутыми или скрыть совсем.")
+      .setName(T.language)
+      .setDesc(T.languageDesc)
       .addDropdown((d) =>
         d
-          .addOptions({ collapse: "Свернуть плашкой", strike: "Зачёркнутым", hide: "Скрыть" })
+          .addOptions(T.languageOpts)
+          .setValue(this.plugin.settings.language)
+          .onChange(async (v) => {
+            this.plugin.settings.language = v as LangPref;
+            await this.plugin.applyLanguage();
+            this.display();
+          }),
+      );
+    new Setting(containerEl)
+      .setName(T.deleted)
+      .setDesc(T.deletedDesc)
+      .addDropdown((d) =>
+        d
+          .addOptions(T.deletedOpts)
           .setValue(this.plugin.settings.deletedMode)
           .onChange(async (v) => {
             this.plugin.settings.deletedMode = v as DeletedMode;
@@ -94,8 +103,8 @@ export class SettingsTab extends PluginSettingTab {
           }),
       );
     new Setting(containerEl)
-      .setName("Сводка вместо подсветки")
-      .setDesc("Если правок в заметке больше этого числа, плашка предложит таблицу «было / стало».")
+      .setName(T.summary)
+      .setDesc(T.summaryDesc)
       .addText((t) =>
         t.setValue(String(this.plugin.settings.summaryThreshold)).onChange(async (v) => {
           const n = Number(v);
@@ -106,8 +115,8 @@ export class SettingsTab extends PluginSettingTab {
         }),
       );
     new Setting(containerEl)
-      .setName("Уведомление о новых правках")
-      .setDesc("Всплывает, когда в git пришли чужие коммиты.")
+      .setName(T.notify)
+      .setDesc(T.notifyDesc)
       .addToggle((t) =>
         t.setValue(this.plugin.settings.notify).onChange(async (on) => {
           this.plugin.settings.notify = on;
@@ -117,8 +126,8 @@ export class SettingsTab extends PluginSettingTab {
 
     new Setting(containerEl).setName("Git").setHeading();
     new Setting(containerEl)
-      .setName("Путь к git")
-      .setDesc("Пусто — найти самим. Нужен, только если git стоит в необычном месте.")
+      .setName(T.gitPath)
+      .setDesc(T.gitPathDesc)
       .addText((t) =>
         t
           .setPlaceholder("/usr/bin/git")

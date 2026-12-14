@@ -1,6 +1,6 @@
 {
   "name": "obsidian-coauthor-changes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Obsidian plugin: a co-author's git changes right inside the note, word by word, since you last looked.",
   "main": "main.js",
   "type": "module",

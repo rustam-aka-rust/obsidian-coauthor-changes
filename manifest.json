@@ -1,9 +1,9 @@
 {
   "id": "coauthor-changes",
-  "name": "Правки соавтора",
-  "version": "0.1.0",
+  "name": "Coauthor Changes",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
-  "description": "Правки соавтора из git прямо в заметке: пословно, только чужие и только с прошлого просмотра. Плагин только читает git.",
+  "description": "See a co-author's git changes right inside the note: word by word, only theirs, only since you last looked. Read-only — sync your folder however you like.",
   "author": "Rustam Agamaliev",
   "isDesktopOnly": true
 }

@@ -30,7 +30,7 @@ import {
 import { authors, Bookmarks, FileReport, isMine, isNote, latest, LogCache, makeMe, Me, repoReports } from "./model";
 import { buildPayload, Payload } from "./payload";
 import { DEFAULT_SETTINGS, Settings, SettingsTab } from "./settings";
-import { changes, notes, plural, S } from "./strings";
+import { changes, notes, S, setLanguage } from "./strings";
 import { SummaryModal } from "./summary";
 import { ChangesView, FeedItem, feedMeta, SeenItem, seenMeta, VIEW_TYPE } from "./view";
 
@@ -93,6 +93,7 @@ export default class CoauthorChanges extends Plugin {
 
   async onload(): Promise<void> {
     await this.loadStored();
+    setLanguage(this.settings.language);
 
     this.registerEditorExtension(
       coauthorExtension({
@@ -103,7 +104,7 @@ export default class CoauthorChanges extends Plugin {
       }),
     );
     this.registerView(VIEW_TYPE, (leaf) => new ChangesView(leaf, this));
-    this.addRibbonIcon("git-compare", S.ribbon, () => void this.openView());
+    this.addRibbonIcon("git-compare", S.viewTitle, () => void this.openView());
 
     this.statusEl = this.addStatusBarItem();
     this.statusEl.addClass("cc-status", "mod-clickable");
@@ -185,6 +186,14 @@ export default class CoauthorChanges extends Plugin {
     } else {
       this.updateEditors();
     }
+  }
+
+  /** Сменили язык в настройках — перерисовать всё, что уже на экране. */
+  async applyLanguage(): Promise<void> {
+    setLanguage(this.settings.language);
+    await this.persist();
+    for (const { cm } of this.editors()) cm.dispatch({ effects: setPayload.of(null) });
+    this.updateAll();
   }
 
   /** Всё, что трогает git и состояние, — по очереди: опрос не обгонит отметку. */
@@ -484,7 +493,7 @@ export default class CoauthorChanges extends Plugin {
       folder: folderOf(path),
       folderLabel: folderLabel(folderOf(path), strip),
       kind: (report.deleted ? "deleted" : report.created ? "new" : "edited") as FeedItem["kind"],
-      badge: report.deleted ? S.deletedTag : report.created ? S.newTag : report.changes.length ? String(report.changes.length) : "имя",
+      badge: report.deleted ? S.deletedTag : report.created ? S.newTag : report.changes.length ? String(report.changes.length) : S.renamedTag,
       meta: feedMeta(authors(report).join(", "), report.foreign.map((c) => c.time), path === active),
       deleted: !!report.deleted,
       isOpen: path === active,
@@ -509,7 +518,7 @@ export default class CoauthorChanges extends Plugin {
       return;
     }
     const who = [...new Set(all.flatMap((r) => authors(r.report)))];
-    this.statusEl.setText(`✎ ${who.length === 1 ? who[0] : "Соавторы"}: ${notes(all.length)}`);
+    this.statusEl.setText(`✎ ${who.length === 1 ? who[0] : S.coauthors}: ${notes(all.length)}`);
     this.statusEl.setAttr("aria-label", S.cmdOpenView);
     this.statusEl.show();
   }
@@ -529,7 +538,7 @@ export default class CoauthorChanges extends Plugin {
         if (!el) continue;
         const mark = el.createSpan({
           cls: `cc-explorer-mark cc-explorer-${kind}`,
-          attr: { "aria-label": kind === "new" ? "новая заметка соавтора" : "есть непросмотренные правки" },
+          attr: { "aria-label": kind === "new" ? S.explorerNew : S.explorerDot },
         });
         if (kind === "new") mark.setText(S.newTag);
       }
@@ -546,10 +555,10 @@ export default class CoauthorChanges extends Plugin {
       );
       const frag = document.createDocumentFragment();
       const box = frag.createDiv("cc-notice");
-      box.createDiv({ cls: "cc-notice-title", text: `↓ ${who}: новые правки` });
+      box.createDiv({ cls: "cc-notice-title", text: S.notifyTitle(who) });
       box.createDiv({
         cls: "cc-notice-meta",
-        text: `${repo.rel || "Хранилище"} · ${incoming.length} ${plural(incoming.length, "коммит", "коммита", "коммитов")}`,
+        text: S.notifyMeta(repo.rel || S.vault, incoming.length),
       });
       const names = touched.map(baseName);
       for (const rel of touched.slice(0, 5)) {
@@ -563,8 +572,8 @@ export default class CoauthorChanges extends Plugin {
           text: report?.created ? S.newTag : report?.deleted ? S.deletedTag : report ? changes(report.changes.length) : "",
         });
       }
-      if (touched.length > 5) box.createDiv({ cls: "cc-notice-row", text: `и ещё ${notes(touched.length - 5)}` });
-      const btn = box.createEl("button", { cls: "mod-cta", text: "Открыть ленту" });
+      if (touched.length > 5) box.createDiv({ cls: "cc-notice-row", text: S.notifyMore(touched.length - 5) });
+      const btn = box.createEl("button", { cls: "mod-cta", text: S.openFeed });
       btn.addEventListener("click", () => void this.openView());
       new Notice(frag, 15_000);
     }
@@ -598,8 +607,8 @@ export default class CoauthorChanges extends Plugin {
       .sort((a, b) => a.rel.localeCompare(b.rel))
       .map((r) => {
         const unseen = r.reports.length;
-        const co = r.coauthors.length ? `соавторы: ${r.coauthors.join(", ")}` : "чужих коммитов нет — плагин здесь молчит";
-        return { rel: r.rel, desc: unseen ? `${co} · ${notes(unseen)} не просмотрено` : co };
+        const co = r.coauthors.length ? S.repoCoauthors(r.coauthors.join(", ")) : S.repoSilent;
+        return { rel: r.rel, desc: unseen ? `${co} · ${S.repoUnseen(unseen)}` : co };
       });
   }
 }
@@ -617,7 +626,7 @@ function folderOf(path: string): string {
 export function folderLabel(folder: string, strip: string): string {
   let f = folder;
   if (strip && (f === strip || f.startsWith(`${strip}/`))) f = f.slice(strip.length).replace(/^\//, "");
-  if (!f) return strip || "корень";
+  if (!f) return strip || S.rootFolder;
   const parts = f.split("/");
   return (parts.length > 2 ? "…/" : "") + parts.slice(-2).join(" / ");
 }

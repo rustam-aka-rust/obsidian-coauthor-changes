@@ -43,11 +43,21 @@ function push(ops: Op[], kind: OpKind, text: string) {
  */
 function cleanup(raw: Op[]): Op[] {
   const ops = raw.map((op) => ({ ...op }));
+  // Совпадение, которое короче правок по обе стороны (пробел, запятая,
+  // «a» в «once a day» → «a few times a week»), дробит одну замену на
+  // несколько — растворяем его в соседях (идея semantic cleanup из
+  // diff-match-patch). Переводы строк не трогаем: это границы абзацев.
+  const changeLen = (from: number, step: 1 | -1) => {
+    let n = 0;
+    for (let j = from; j >= 0 && j < ops.length && ops[j].kind !== "eq"; j += step) n = Math.max(n, ops[j].text.length);
+    return n;
+  };
   for (let i = 1; i < ops.length - 1; i++) {
     const op = ops[i];
-    if (op.kind !== "eq") continue;
-    const tiny = /^[\s\p{P}]{1,2}$/u.test(op.text);
-    if (tiny && ops[i - 1].kind !== "eq" && ops[i + 1].kind !== "eq") {
+    if (op.kind !== "eq" || op.text.includes("\n")) continue;
+    if (ops[i - 1].kind === "eq" || ops[i + 1].kind === "eq") continue;
+    const short = /^[\s\p{P}]{1,2}$/u.test(op.text) || op.text.length <= Math.min(changeLen(i - 1, -1), changeLen(i + 1, 1));
+    if (short) {
       ops.splice(i, 1, { kind: "del", text: op.text }, { kind: "ins", text: op.text });
       i++;
     }

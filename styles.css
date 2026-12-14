@@ -43,12 +43,14 @@ body {
   align-items: flex-start;
   gap: var(--size-4-2);
   margin: var(--size-4-1) 0 var(--size-4-2);
-  padding-left: var(--size-4-3);
+  padding: 0 0 var(--size-4-3) var(--size-4-3);
   border-left: 3px solid rgb(var(--cc-del-rgb));
 }
 
-.cc-del-wrap:not(.cc-del-block) {
-  margin-right: 0.3em;
+/* Зачёркнутое прямо перед вставленным — маленький зазор, чтобы «было» и
+   «стало» не слипались; перед точкой и пробелом зазор не нужен. */
+.cc-del-wrap.cc-del-before-ins:not(.cc-del-block) {
+  margin-right: 0.2em;
 }
 
 button.cc-del-chip {
@@ -348,6 +350,7 @@ button.cc-feed-group-toggle {
   min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--size-4-2);
   height: auto;
   padding: var(--size-4-2) var(--size-4-2);
@@ -365,6 +368,8 @@ button.cc-feed-group-toggle {
 .cc-feed-group-label {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   gap: 2px;
   min-width: 0;
 }

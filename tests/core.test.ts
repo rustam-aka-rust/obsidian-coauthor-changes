@@ -52,6 +52,16 @@ test("две соседние заменённые фразы не дробят�
   ]);
 });
 
+test("короткое общее слово не режет замену: once a day → a few times a week", () => {
+  const ops = diffWords("through git once a day. Each", "through git a few times a week. Each");
+  eq(ops, [
+    { kind: "eq", text: "through git " },
+    { kind: "del", text: "once a day" },
+    { kind: "ins", text: "a few times a week" },
+    { kind: "eq", text: ". Each" },
+  ]);
+});
+
 test("diffText: правка в одном абзаце не трогает соседние, склейка даёт оба текста", () => {
   const a = "# Заголовок\n\nПервый абзац текста.\n\nВторой абзац.\n";
   const b = "# Заголовок\n\nПервый абзац этого текста.\n\nВторой абзац.\n";

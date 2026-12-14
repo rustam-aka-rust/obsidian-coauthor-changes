@@ -12,7 +12,7 @@ import { Decoration, DecorationSet, EditorView, Panel, showPanel, ViewPlugin, Vi
 import { editorInfoField, setIcon } from "obsidian";
 import { wordCount } from "./core/diff";
 import { Payload } from "./payload";
-import { bannerText, KIND, S, when, words } from "./strings";
+import { bannerText, S, when, words } from "./strings";
 
 export interface BannerApi {
   /** Редактор открыл заметку (или Obsidian пересоздал его состояние) — дай данные. */
@@ -56,6 +56,7 @@ class DeletionWidget extends WidgetType {
     readonly block: boolean,
     readonly expanded: boolean,
     readonly current: boolean,
+    readonly beforeInsert: boolean,
   ) {
     super();
   }
@@ -67,16 +68,17 @@ class DeletionWidget extends WidgetType {
       o.chip === this.chip &&
       o.block === this.block &&
       o.expanded === this.expanded &&
-      o.current === this.current
+      o.current === this.current &&
+      o.beforeInsert === this.beforeInsert
     );
   }
 
   toDOM(view: EditorView): HTMLElement {
     const wrap = document.createElement(this.block ? "div" : "span");
-    wrap.className = `cc-del-wrap${this.block ? " cc-del-block" : ""}${this.current ? " cc-current" : ""}`;
+    wrap.className = `cc-del-wrap${this.block ? " cc-del-block" : ""}${this.current ? " cc-current" : ""}${this.beforeInsert ? " cc-del-before-ins" : ""}`;
     const text = this.text.replace(/\n+$/, "");
     if (this.chip) {
-      const label = this.text.includes("\n") ? "Удалён абзац" : "Удалено";
+      const label = this.text.includes("\n") ? S.deletedParagraph : S.deletedText;
       const btn = wrap.createEl("button", {
         cls: "cc-del-chip",
         text: `${label} · ${words(wordCount(this.text))} · ${this.expanded ? S.collapse : S.expand}`,
@@ -133,7 +135,7 @@ function build(v: Omit<FieldValue, "deco">, state: EditorState): DecorationSet {
     const chip = p.deletedMode === "collapse" && (multi || d.text.length > 80);
     ranges.push(
       Decoration.widget({
-        widget: new DeletionWidget(i, d.text, d.title, chip, block, v.expanded.has(i), d.group === v.current),
+        widget: new DeletionWidget(i, d.text, d.title, chip, block, v.expanded.has(i), d.group === v.current, d.beforeInsert),
         block,
         side: -1,
       }).range(block ? line.from : d.at),
@@ -222,9 +224,9 @@ function renderBanner(dom: HTMLElement, v: FieldValue, view: EditorView, api: Ba
   const row = dom.createDiv("cc-banner-row");
   const text = row.createDiv("cc-banner-text");
   text.createEl("strong", { text: p.who });
-  if (p.created) text.appendText(`: новая заметка · ${when(p.created.time)}`);
+  if (p.created) text.appendText(`: ${S.newNote(when(p.created.time))}`);
   else if (p.groups.length) text.appendText(`: ${bannerText(p.groups.length, p.commits, p.since)}`);
-  else text.appendText(": заметка изменена");
+  else text.appendText(`: ${S.noteChanged}`);
 
   const actions = row.createDiv("cc-banner-actions");
   if (p.groups.length) {
@@ -238,7 +240,7 @@ function renderBanner(dom: HTMLElement, v: FieldValue, view: EditorView, api: Ba
     const g = p.groups[Math.min(v.current, p.groups.length - 1)];
     dom.createDiv({
       cls: "cc-banner-meta",
-      text: `Правка ${Math.min(v.current, p.groups.length - 1) + 1} из ${p.groups.length} · ${KIND[g.kind]} · коммит «${g.commit.subject}» · ${when(g.commit.time)}`,
+      text: S.meta(Math.min(v.current, p.groups.length - 1) + 1, p.groups.length, S.kind[g.kind], g.commit.subject, when(g.commit.time)),
     });
   }
   for (const note of p.notes) dom.createDiv({ cls: "cc-banner-note", text: note });

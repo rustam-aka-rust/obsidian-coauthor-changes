@@ -19,6 +19,8 @@ export interface InsertItem {
 export interface DeletionItem {
   at: number;
   text: string;
+  /** Сразу за удалённым — вставка (замена): нужен зазор между «было» и «стало». */
+  beforeInsert: boolean;
   group: number;
   title: string;
 }
@@ -53,7 +55,7 @@ function title(commit: CommitInfo, was?: string): string {
   const head = `${commit.author} · ${when(commit.time)} · «${commit.subject}»`;
   if (!was || !/\S/.test(was)) return head;
   const short = was.length > 120 ? `${was.slice(0, 117)}…` : was;
-  return `${head}\nбыло: «${short.replace(/\n+/g, " ").trim()}»`;
+  return `${head}\n${S.was(short.replace(/\n+/g, " ").trim())}`;
 }
 
 function groupOf(list: ChangeGroup[], from: number, to: number): number {
@@ -96,10 +98,10 @@ export function buildPayload(
   const list = groups(local);
   const notes: string[] = [];
   if (report.renamedFrom) {
-    notes.push(`Переименована: «${baseName(report.renamedFrom.path)}» → «${baseName(report.path)}» (${report.renamedFrom.commit.author})`);
+    notes.push(S.renamed(baseName(report.renamedFrom.path), baseName(report.path), report.renamedFrom.commit.author));
   }
   const props = touchedProperties(local.text, list);
-  if (props.length) notes.push(`Изменены свойства: ${props.join(", ")}`);
+  if (props.length) notes.push(S.propsChanged(props.join(", ")));
   if (editorText !== report.tracked.text) notes.push(S.localDiffers);
 
   return {
@@ -118,6 +120,7 @@ export function buildPayload(
     deletions: local.deletions.filter(visibleDeletion).map((d) => ({
       at: d.at,
       text: d.text,
+      beforeInsert: local.inserts.some((r) => r.from === d.at),
       group: groupOf(list, d.at, d.at),
       title: title(d.commit),
     })),
